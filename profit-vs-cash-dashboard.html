@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Finuence Profit vs Cash Interactive Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --navy:#0b2b44; --navy2:#123e5b; --teal:#1b9699; --teal2:#6bc6c8;
+  --bg:#f4f8fa; --card:#fff; --text:#263641; --muted:#71808a;
+  --green:#2fa06e; --red:#cb5555; --gold:#e9b94f; --line:#dce6eb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+.app{max-width:1500px;margin:auto;padding:22px}
+.header{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,var(--navy),var(--navy2));color:#fff;padding:22px 28px;border-radius:22px}
+.brand h1{margin:0;font-size:30px;letter-spacing:.3px}.brand p{margin:7px 0 0;color:#dceaf0}
+.badge{padding:10px 16px;border-radius:999px;background:#ffffff16;border:1px solid #ffffff35;font-weight:700}
+.controls{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}
+.control{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.control label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
+select,input[type=range]{width:100%}
+select{padding:9px;border-radius:9px;border:1px solid var(--line);font-weight:700;color:var(--navy)}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;min-height:114px}
+.kpi .lab{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.kpi .val{font-size:29px;font-weight:800;color:var(--navy);margin:8px 0 5px}
+.kpi .sub{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.25fr .95fr;gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{margin:0 0 4px;color:var(--navy);font-size:17px}.card .desc{font-size:12px;color:var(--muted);margin-bottom:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.insight{background:linear-gradient(110deg,#e9f6f6,#fff7df);border:1px solid #d9e9e7;border-radius:18px;padding:18px}
+.insight .tag{font-size:11px;font-weight:800;color:var(--teal);letter-spacing:.7px}
+.insight h2{margin:8px 0 8px;color:var(--navy);font-size:22px}.insight p{margin:0;line-height:1.45}
+.status{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.pill{padding:7px 10px;border-radius:999px;background:#eef4f7;font-size:12px;font-weight:700}
+.footer{display:flex;justify-content:space-between;margin-top:14px;color:var(--muted);font-size:12px;padding:4px 3px}
+canvas{max-height:285px}
+@media(max-width:1000px){.controls,.kpis{grid-template-columns:repeat(2,1fr)}.grid,.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <h1>Finuence Advisory | Profit vs Cash Executive Cockpit</h1>
+      <p>Interactive FP&A view connecting profitability, working capital, liquidity and growth.</p>
+    </div>
+    <div class="badge">Financial Clarity. Strategic Advantage.</div>
+  </div>
+
+  <div class="controls">
+    <div class="control"><label>Scenario</label>
+      <select id="scenario"><option>Base</option><option>Stress</option><option>Recovery</option></select>
+    </div>
+    <div class="control"><label>Customer DSO</label>
+      <select id="dso"><option value="45">45 days</option><option value="60">60 days</option><option value="75">75 days</option><option value="90">90 days</option></select>
+    </div>
+    <div class="control"><label>Inventory Level</label>
+      <select id="inv"><option value="1">Normal</option><option value="1.15">+15%</option><option value="1.3">+30%</option></select>
+    </div>
+    <div class="control"><label>Growth Rate</label>
+      <select id="growth"><option value=".05">5%</option><option value=".10" selected>10%</option><option value=".18">18%</option><option value=".25">25%</option></select>
+    </div>
+    <div class="control"><label>Capex Plan</label>
+      <select id="capex"><option value="120">Lean</option><option value="240" selected>Base</option><option value="420">Expansion</option></select>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lab">Revenue</div><div class="val" id="rev">$2.40M</div><div class="sub">12-month outlook</div></div>
+    <div class="kpi"><div class="lab">Net Profit</div><div class="val" id="profit">$240K</div><div class="sub">P&L remains positive</div></div>
+    <div class="kpi"><div class="lab">Operating Cash Flow</div><div class="val" id="ocf">$92K</div><div class="sub">after working capital</div></div>
+    <div class="kpi"><div class="lab">Ending Cash</div><div class="val" id="cash">$466K</div><div class="sub">liquidity position</div></div>
+    <div class="kpi"><div class="lab">Cash Conversion</div><div class="val" id="cc">38%</div><div class="sub">OCF / Net Profit</div></div>
+    <div class="kpi"><div class="lab">Liquidity Risk</div><div class="val" id="risk">LOW</div><div class="sub">scenario-based signal</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Profit vs Cash Trend</h3><div class="desc">Compare accounting performance with actual liquidity generation.</div>
+      <canvas id="trend"></canvas>
+    </div>
+    <div class="card">
+      <h3>Cash Conversion Bridge</h3><div class="desc">Where profit is converted — or trapped — before reaching cash.</div>
+      <canvas id="bridge"></canvas>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <h3>Working Capital Pressure</h3><div class="desc">Sensitivity of receivables, inventory and available cash.</div>
+      <canvas id="wc"></canvas>
+    </div>
+    <div class="card">
+      <h3>Scenario Comparison</h3><div class="desc">Base, stress and recovery liquidity outcomes.</div>
+      <canvas id="scen"></canvas>
+    </div>
+  </div>
+
+  <div class="insight" style="margin-top:14px">
+    <div class="tag">MANAGEMENT INSIGHT</div>
+    <h2 id="headline">Profit is positive, but cash conversion needs monitoring.</h2>
+    <p id="insightText">The business remains profitable. However, longer collection periods and growth-related working-capital needs can absorb a meaningful share of profit before it reaches cash.</p>
+    <div class="status">
+      <span class="pill" id="p1">DSO: 45 days</span>
+      <span class="pill" id="p2">Growth: 10%</span>
+      <span class="pill" id="p3">Capex: Base</span>
+      <span class="pill" id="p4">Action: Monitor liquidity</span>
+    </div>
+  </div>
+
+  <div class="footer"><span>Illustrative management model — no client data.</span><span>Finuence Advisory</span></div>
+</div>
+
+<script>
+const money=v=>'$'+Math.round(v)+'K';
+const ctxTrend=document.getElementById('trend');
+const ctxBridge=document.getElementById('bridge');
+const ctxWC=document.getElementById('wc');
+const ctxScen=document.getElementById('scen');
+
+let trend=new Chart(ctxTrend,{type:'line',data:{labels:['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'],datasets:[
+ {label:'Net Profit',data:[],borderColor:'#2fa06e',backgroundColor:'#2fa06e22',tension:.35,fill:true},
+ {label:'Ending Cash',data:[],borderColor:'#1b9699',backgroundColor:'#1b969922',tension:.35,fill:false}
+]},options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>'$'+v+'K'}}}}});
+
+let bridge=new Chart(ctxBridge,{type:'bar',data:{labels:['Net Profit','Receivables','Inventory','Capex','Debt/Other','Operating Cash'],datasets:[{data:[],backgroundColor:['#2fa06e','#cb5555','#cb5555','#e9b94f','#71808a','#1b9699']}]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'$'+v+'K'}}}}});
+
+let wc=new Chart(ctxWC,{type:'bar',data:{labels:['Receivables','Inventory','Cash Buffer'],datasets:[
+ {label:'Current',data:[],backgroundColor:'#1b9699'},
+ {label:'Reference',data:[300,240,400],backgroundColor:'#dce6eb'}
+]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>'$'+v+'K'}}}}});
+
+let scen=new Chart(ctxScen,{type:'bar',data:{labels:['Base','Stress','Recovery'],datasets:[
+ {label:'Ending Cash',data:[],backgroundColor:['#1b9699','#cb5555','#2fa06e']},
+ {label:'Net Profit',data:[],backgroundColor:['#7cc8ca','#ed9a9a','#86cba9']}
+]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>'$'+v+'K'}}}}});
+
+function calc(){
+ const s=document.getElementById('scenario').value;
+ const dso=+document.getElementById('dso').value;
+ const inv=+document.getElementById('inv').value;
+ const growth=+document.getElementById('growth').value;
+ const capex=+document.getElementById('capex').value;
+
+ let margin=s==='Stress'?.075:s==='Recovery'?.115:.10;
+ let revenue=2200*(1+growth);
+ let profit=revenue*margin;
+ let receivables=revenue*(dso/365);
+ let inventory=240*inv*(1+growth*.7);
+ let wcDrag=Math.max(0,(receivables-300))*0.62 + Math.max(0,inventory-240)*0.75;
+ let ocf=profit-wcDrag-capex*.25;
+ let ending=520+ocf-capex*.45;
+ if(s==='Stress'){ending-=140; ocf-=70}
+ if(s==='Recovery'){ending+=120; ocf+=60}
+ let conv=profit!==0?Math.max(-99,Math.min(180,ocf/profit*100)):0;
+ let risk=ending<180?'HIGH':ending<350?'MEDIUM':'LOW';
+
+ document.getElementById('rev').innerText='$'+(revenue/1000).toFixed(2)+'M';
+ document.getElementById('profit').innerText=money(profit);
+ document.getElementById('ocf').innerText=money(ocf);
+ document.getElementById('cash').innerText=money(ending);
+ document.getElementById('cc').innerText=Math.round(conv)+'%';
+ document.getElementById('risk').innerText=risk;
+ document.getElementById('risk').style.color=risk==='HIGH'?'#cb5555':risk==='MEDIUM'?'#e9b94f':'#2fa06e';
+
+ let monthlyProfit=[], cash=[];
+ let c=520;
+ for(let i=1;i<=12;i++){
+   let p=profit/12*(.88+i*.02);
+   c+=ocf/12-capex/12*.12;
+   monthlyProfit.push(Math.round(p));
+   cash.push(Math.round(c));
+ }
+ trend.data.datasets[0].data=monthlyProfit; trend.data.datasets[1].data=cash; trend.update();
+
+ let recDrag=-(receivables-300)*.62, invDrag=-Math.max(0,inventory-240)*.75;
+ bridge.data.datasets[0].data=[Math.round(profit),Math.round(recDrag),Math.round(invDrag),-Math.round(capex*.25),-25,Math.round(ocf)];
+ bridge.update();
+
+ wc.data.datasets[0].data=[Math.round(receivables),Math.round(inventory),Math.max(0,Math.round(ending))]; wc.update();
+
+ scen.data.datasets[0].data=[Math.round(ending),Math.round(ending-220),Math.round(ending+160)];
+ scen.data.datasets[1].data=[Math.round(profit),Math.round(profit*.72),Math.round(profit*1.15)]; scen.update();
+
+ document.getElementById('p1').innerText='DSO: '+dso+' days';
+ document.getElementById('p2').innerText='Growth: '+Math.round(growth*100)+'%';
+ document.getElementById('p3').innerText='Capex: '+(capex==120?'Lean':capex==240?'Base':'Expansion');
+ let h='',txt='',act='';
+ if(risk==='HIGH'){h='Profit is positive — but liquidity is under pressure.';txt='Working-capital absorption and investment needs are consuming cash faster than profit is being converted. Management should challenge collection terms, inventory levels and the timing of growth investment.';act='Action: Protect cash'}
+ else if(risk==='MEDIUM'){h='Growth is creating working-capital pressure.';txt='The P&L remains healthy, but cash conversion is weakening as receivables, inventory and investment requirements rise. The business should manage growth together with liquidity.';act='Action: Tighten working capital'}
+ else {h='Profit is converting into cash — with capacity to grow.';txt='The current scenario maintains a healthy liquidity buffer. Continue monitoring DSO, inventory intensity and investment timing as growth accelerates.';act='Action: Monitor liquidity'}
+ document.getElementById('headline').innerText=h;
+ document.getElementById('insightText').innerText=txt;
+ document.getElementById('p4').innerText=act;
+}
+['scenario','dso','inv','growth','capex'].forEach(id=>document.getElementById(id).addEventListener('change',calc));
+calc();
+</script>
+</body>
+</html>
